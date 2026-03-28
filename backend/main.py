@@ -17,6 +17,8 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import JSONResponse, FileResponse
 from pydantic import BaseModel, validator
 
+
+
 # ── Logging ───────────────────────────────────────────────────────────────────
 logging.basicConfig(level=logging.INFO,
                     format="%(asctime)s  %(levelname)s  %(message)s")
@@ -173,6 +175,32 @@ async def download_media(url: str, dest: Path, job_id: str) -> None:
         log.info("Using direct download for: %s", url)
         await loop.run_in_executor(executor, _download_direct, url, dest, job_id)
 
+# ---self ping
+import asyncio
+import httpx
+
+async def self_ping():
+    """Ping self every 10 minutes to prevent Render sleep."""
+    await asyncio.sleep(60)  # wait 1 min after startup
+    while True:
+        try:
+            async with httpx.AsyncClient() as client:
+                await client.get(
+                    "https://mediaflow-backend.onrender.com/health",
+                    timeout=10
+                )
+            log.info("Self-ping successful")
+        except Exception as e:
+            log.warning("Self-ping failed: %s", e)
+        await asyncio.sleep(600)  # ping every 10 minutes
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    log.info("🚀  MediaFlow API starting …")
+    asyncio.create_task(self_ping())   # ← add this line
+    yield
+    log.info("🛑  MediaFlow API shutting down …")
+    executor.shutdown(wait=False)
 
 # ── FFmpeg helpers ────────────────────────────────────────────────────────────
 
