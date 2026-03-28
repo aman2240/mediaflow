@@ -67,7 +67,8 @@ app = FastAPI(title="MediaFlow API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=["http://localhost:5173",
+        "https://mediaflow-frontend.onrender.com"],
     allow_methods=["*"],
     allow_headers=["*"],
 )
