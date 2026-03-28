@@ -1,0 +1,20 @@
+New-Item .gitignore -ItemType File
+```
+Open it and paste:
+```
+# Python
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Media files
+backend/uploads/
+backend/outputs/
+
+# Node
+frontend/node_modules/
+frontend/dist/
+
+# Env files
+.env
